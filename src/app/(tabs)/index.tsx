@@ -1,21 +1,24 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import CategoryCard from '../components/CategoryCard';
-import { Category, categories } from '../data/categories';
+import CategoryCard from '../../components/CategoryCard';
+import { Category, categories } from '../../data/categories';
 
 // Home screen: header, search, category grid
 export default function HomeScreen() {
   // Text typed in the search box (controlled input)
   const [searchQuery, setSearchQuery] = useState('');
 
-  // A2: tapping a category only shows an alert for now
+  const router = useRouter();
+
+  // Tapping a category opens the dynamic category screen
   const handleCategoryPress = (category: Category) => {
-    Alert.alert('Category selected', category.name);
+    router.push({ pathname: '/category/[id]', params: { id: category.id } });
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={['top']}>
       {/* Header: app name on the left, location badge on the right */}
       <View style={styles.header}>
         <View style={styles.headerRow}>
