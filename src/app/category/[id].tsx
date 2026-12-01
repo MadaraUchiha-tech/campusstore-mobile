@@ -1,6 +1,8 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import ProductCard from '../../components/ProductCard';
 import { categories } from '../../data/categories';
+import { Product, products } from '../../data/products';
 
 // One screen for every category; the id in the URL decides what is shown
 export default function CategoryScreen() {
@@ -11,18 +13,30 @@ export default function CategoryScreen() {
   // find returns undefined when no category has this id
   const category = categories.find((item) => item.id === id);
 
+  // filter keeps only the products that belong to this category
+  const categoryProducts = products.filter((product) => product.categoryId === id);
+
+  // ADD is only a placeholder: no cart yet
+  const handleAdd = (product: Product) => {
+    Alert.alert(product.name, 'Cart is coming soon!');
+  };
+
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
       {category ? (
-        <View>
+        <ScrollView contentContainerStyle={styles.list}>
           <Text style={styles.title}>{category.name}</Text>
-          <Text style={styles.text}>Category ID: {category.id}</Text>
-          <View style={styles.placeholder}>
-            <Text style={styles.placeholderText}>Products coming next</Text>
+          <Text style={styles.text}>{categoryProducts.length} products</Text>
+          <View style={styles.cards}>
+            {categoryProducts.map((product) => (
+              <View key={product.id} style={styles.cardWrap}>
+                <ProductCard product={product} onAdd={handleAdd} />
+              </View>
+            ))}
           </View>
-        </View>
+        </ScrollView>
       ) : (
         // Invalid id, for example /category/999
         <View style={styles.notFound}>
@@ -44,16 +58,9 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f6f1e7', padding: 20 },
   title: { fontSize: 24, fontWeight: '800', color: '#12343b' },
   text: { fontSize: 14, lineHeight: 21, color: '#44525c', marginTop: 8 },
-  placeholder: {
-    marginTop: 20,
-    padding: 24,
-    alignItems: 'center',
-    borderRadius: 12,
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    borderColor: '#c9bda3',
-  },
-  placeholderText: { fontSize: 16, fontWeight: '600', color: '#7a6f58' },
+  list: { paddingBottom: 24 },
+  cards: { marginTop: 16 },
+  cardWrap: { marginBottom: 14 },
   notFound: { marginTop: 20 },
   button: {
     alignSelf: 'flex-start',

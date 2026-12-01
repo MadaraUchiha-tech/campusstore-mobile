@@ -27,3 +27,10 @@ Run it: `npm install` then `npx expo start`.
 - Home now uses `useRouter().push({ pathname: '/category/[id]', params: { id } })` instead of the alert.
 - One dynamic screen `src/app/category/[id].tsx` reads the id with `useLocalSearchParams`, finds the category with `categories.find`, and sets the title with `category?.name ?? 'Category'`.
 - An unknown id (e.g. `/category/999`) shows "Category not found" and a button back to Home; the header back arrow also works.
+
+### A4 – Products and reusable cards
+- `src/data/products.ts`: `Product` type (price is a number) and 10 products, 2 in each of the 5 categories; `categoryId` links to `Category.id`.
+- `src/components/ProductCard.tsx`: props `product` and `onAdd: (product: Product) => void`; shows image, name (max 2 lines), pack size, ₹ price and an ADD `Pressable`.
+- Category screen filters with `products.filter(p => p.categoryId === id)` and renders cards with `ScrollView` + `map` (key = `product.id`).
+- ADD shows an alert with the product name saying the cart is coming soon. There is no cart state.
+- Unknown category ids still show "Category not found".
