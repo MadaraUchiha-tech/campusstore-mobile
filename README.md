@@ -34,3 +34,84 @@ Run it: `npm install` then `npx expo start`.
 - Category screen filters with `products.filter(p => p.categoryId === id)` and renders cards with `ScrollView` + `map` (key = `product.id`).
 - ADD shows an alert with the product name saying the cart is coming soon. There is no cart state.
 - Unknown category ids still show "Category not found".
+
+### A5 – Complete browsing experience
+- Category screen now uses a two-column `FlatList`: `data={categoryProducts}`, `renderItem={({ item }) => ...}`, `keyExtractor={(item) => item.id}`, `numColumns={2}` and `columnWrapperStyle` for even spacing.
+- `ListHeaderComponent` shows the category title and product count.
+- `ListEmptyComponent` explains a valid category with no products. Category 6 "Festival Merch" is a real category with zero products, so this state can be checked without editing code.
+- Unknown ids (e.g. `/category/999`) show a different "Category not found" view (red background, button back to Home), so it cannot be confused with the empty state.
+- `SafeAreaView` with `edges` on the category screen; ADD still only shows an alert; nothing from A1–A4 was removed.
+
+## Navigation flow
+
+```text
+Root Stack (src/app/_layout.tsx)
+├── (tabs)                      tab navigator, no header
+│   ├── Home  (index.tsx)       search + category grid
+│   │     └─ tap a category ──► router.push('/category/[id]')
+│   └── Explore (explore.tsx)   static store info
+└── category/[id]               opened in the root Stack (back arrow returns)
+      ├── valid id, has products   → 2-column product list
+      ├── valid id, no products    → empty-state message
+      └── unknown id               → "Category not found" + Back to Home
+```
+
+## Folder tree
+
+```text
+src/
+  app/
+    _layout.tsx          root Stack
+    (tabs)/
+      _layout.tsx        Home / Explore tabs
+      index.tsx          Home: header, search, category grid
+      explore.tsx        Explore tab
+    category/
+      [id].tsx           dynamic category screen (FlatList)
+  components/
+    CategoryCard.tsx     reusable category tile
+    ProductCard.tsx      reusable product card
+  data/
+    categories.ts        Category type + 6 categories
+    products.ts          Product type + 10 products
+```
+
+## TypeScript models
+
+```ts
+type Category = { id: string; name: string; image: string };
+
+type Product = {
+  id: string;
+  categoryId: string; // matches Category.id
+  name: string;
+  price: number;      // number in data, ₹ added in the UI
+  quantity: string;   // pack size, e.g. "Set of 4"
+  image: string;
+};
+
+// Function props
+// CategoryCard: onPress: (category: Category) => void  (see component)
+// ProductCard:  onAdd: (product: Product) => void
+```
+
+## Test scenarios
+
+| # | Scenario | Expected |
+|---|----------|----------|
+| 1 | Open the app | Home with header, search and category grid |
+| 2 | Type in search, then clear | "Searching for: ..." preview appears for non-empty text; clear button only when text exists |
+| 3 | Tap each of Stationery, Snacks, Study Gear, Bottles, Room Essentials | Correct title and only that category's products, two cards per row |
+| 4 | Tap ADD on a product | Alert with that product's name and "Cart is coming soon!" |
+| 5 | Open Festival Merch (id 6) | Empty-state message, "0 products" |
+| 6 | Open `/category/999` | "Category not found" view, button returns Home |
+| 7 | Back arrow from a category | Returns to Home, tabs visible |
+| 8 | Open the Explore tab | Store info shown; switch back to Home works |
+| 9 | Image fails to load | Letter fallback box is shown |
+
+## Screenshots
+
+Web-export captures (phone-sized viewport) are in `screenshots/`:
+`a5-home.png`, `a5-category.png`, `a5-category-odd.png`, `a5-empty.png`, `a5-notfound.png`, `a3-explore.png`.
+
+Checks run: `npx tsc --noEmit` (no errors) and `npx expo export --platform web` (bundles).
